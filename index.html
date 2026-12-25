@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Asisten AI - Alya</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="app">
+  <section class="stage" id="stage" data-state="idle">
+    <div class="status"><i></i><span id="statusText">Siap membantu</span></div>
+
+    <svg id="avatar" viewBox="0 0 800 700" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Ilustrasi asisten di depan laptop">
+      <defs>
+        <radialGradient id="skin" cx="45%" cy="38%" r="70%">
+          <stop offset="0" stop-color="#ffe0c7"/><stop offset=".65" stop-color="#eeb894"/><stop offset="1" stop-color="#c98a68"/>
+        </radialGradient>
+        <linearGradient id="hair" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#5a382b"/><stop offset=".4" stop-color="#2b1a17"/><stop offset="1" stop-color="#140c0d"/>
+        </linearGradient>
+        <linearGradient id="jacket" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#3b5273"/><stop offset="1" stop-color="#1a263b"/>
+        </linearGradient>
+        <linearGradient id="metal" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#dfe4ea"/><stop offset=".5" stop-color="#9aa3b0"/><stop offset="1" stop-color="#68717f"/>
+        </linearGradient>
+        <linearGradient id="desk" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#8a5a3c"/><stop offset="1" stop-color="#3f271c"/>
+        </linearGradient>
+        <radialGradient id="lamp"><stop offset="0" stop-color="#ffd9a0" stop-opacity=".75"/><stop offset="1" stop-color="#ffd9a0" stop-opacity="0"/></radialGradient>
+        <radialGradient id="glow"><stop offset="0" stop-color="#8fd8ff" stop-opacity=".35"/><stop offset="1" stop-color="#8fd8ff" stop-opacity="0"/></radialGradient>
+        <filter id="blur"><feGaussianBlur stdDeviation="7"/></filter>
+        <filter id="soft"><feGaussianBlur stdDeviation="3"/></filter>
+      </defs>
+
+      <!-- Latar ruangan (dibuat buram agar ada kedalaman) -->
+      <g filter="url(#blur)">
+        <rect x="-50" y="-50" width="900" height="800" fill="#232b3d"/>
+        <rect x="40" y="60" width="220" height="300" rx="8" fill="#5f7fa8"/>
+        <path d="M150 60V360M40 210H260" stroke="#232b3d" stroke-width="12"/>
+        <path d="M540 190H780M540 330H780" stroke="#6b4a38" stroke-width="14"/>
+        <g fill="#b9735a"><rect x="560" y="115" width="22" height="70"/><rect x="618" y="130" width="18" height="55"/></g>
+        <g fill="#5e8f86"><rect x="586" y="105" width="26" height="80"/><rect x="700" y="270" width="24" height="55"/></g>
+        <g fill="#3f7a55"><ellipse cx="715" cy="140" rx="35" ry="28"/><ellipse cx="580" cy="290" rx="28" ry="22"/></g>
+        <circle cx="660" cy="80" r="140" fill="url(#lamp)"/>
+      </g>
+
+      <g id="body">
+        <!-- Rambut belakang -->
+        <path d="M400 92C282 92 263 200 270 290C276 370 236 428 258 475C300 520 500 520 542 475C564 428 524 370 530 290C537 200 518 92 400 92Z" fill="url(#hair)"/>
+        <!-- Badan -->
+        <path d="M205 640C212 500 255 442 348 418L400 440L452 418C545 442 588 500 595 640Z" fill="url(#jacket)"/>
+        <path d="M352 418L400 535L448 418L425 400H375Z" fill="#f4f1ee"/>
+        <path d="M348 418L400 535L355 525L320 438ZM452 418L400 535L445 525L480 438Z" fill="#2a3b57"/>
+        <!-- Leher -->
+        <path d="M368 330H432V408Q400 452 368 408Z" fill="url(#skin)"/>
+        <path d="M368 350Q400 405 432 350V375Q400 425 368 375Z" fill="#a9684c" opacity=".45" filter="url(#soft)"/>
+
+        <g id="head">
+          <ellipse cx="311" cy="262" rx="14" ry="24" fill="url(#skin)"/>
+          <ellipse cx="489" cy="262" rx="14" ry="24" fill="url(#skin)"/>
+          <circle cx="310" cy="287" r="5" fill="#ffd76a"/><circle cx="490" cy="287" r="5" fill="#ffd76a"/>
+          <path d="M400 135C332 135 310 188 311 252C312 312 345 360 376 376Q400 389 424 376C455 360 488 312 489 252C490 188 468 135 400 135Z" fill="url(#skin)"/>
+          <!-- Rona pipi -->
+          <g fill="#e27d70" opacity=".28" filter="url(#blur)"><ellipse cx="345" cy="295" rx="22" ry="13"/><ellipse cx="455" cy="295" rx="22" ry="13"/></g>
+          <!-- Alis -->
+          <g id="brows" fill="none" stroke="#3a231c" stroke-width="6" stroke-linecap="round">
+            <path d="M334 230Q355 218 381 228"/><path d="M419 228Q445 218 466 230"/>
+          </g>
+          <!-- Mata -->
+          <g class="eye">
+            <path d="M336 256Q357 238 380 256Q358 271 336 256Z" fill="#fff8f4"/>
+            <g class="iris"><circle cx="358" cy="254" r="10" fill="#5b3524"/><circle cx="358" cy="254" r="5" fill="#120a08"/><circle cx="362" cy="250" r="3" fill="#fff"/></g>
+            <path d="M333 257Q356 234 383 255" fill="none" stroke="#2a1713" stroke-width="4" stroke-linecap="round"/>
+          </g>
+          <g class="eye">
+            <path d="M420 256Q443 238 464 256Q442 271 420 256Z" fill="#fff8f4"/>
+            <g class="iris"><circle cx="442" cy="254" r="10" fill="#5b3524"/><circle cx="442" cy="254" r="5" fill="#120a08"/><circle cx="446" cy="250" r="3" fill="#fff"/></g>
+            <path d="M417 255Q444 234 467 257" fill="none" stroke="#2a1713" stroke-width="4" stroke-linecap="round"/>
+          </g>
+          <!-- Hidung -->
+          <path d="M401 262Q397 290 390 300Q400 309 411 300" fill="none" stroke="#b87758" stroke-width="3" stroke-linecap="round"/>
+          <!-- Mulut -->
+          <ellipse id="mouthOpen" cx="400" cy="335" rx="19" ry="1" fill="#57191f"/>
+          <path id="lipTop" d="M372 333Q387 322 400 328Q413 322 428 333Q400 338 372 333Z" fill="#b9505a"/>
+          <path id="lipBottom" d="M372 334Q400 340 428 334Q416 352 400 352Q384 352 372 334Z" fill="#cf6870"/>
+          <!-- Poni -->
+          <path d="M305 265C290 165 325 105 404 107C480 108 515 170 497 268C488 225 478 195 455 172C425 215 365 232 325 222C314 234 309 248 305 265Z" fill="url(#hair)"/>
+          <path d="M335 160Q380 120 440 135M330 185Q385 175 425 145" fill="none" stroke="#8a5a43" stroke-width="3" opacity=".45" stroke-linecap="round"/>
+        </g>
+      </g>
+
+      <!-- Meja -->
+      <rect x="-50" y="590" width="900" height="160" fill="url(#desk)"/>
+      <rect x="-50" y="590" width="900" height="5" fill="#c08a62" opacity=".6"/>
+
+      <!-- Lengan & tangan -->
+      <g fill="none" stroke="url(#jacket)" stroke-width="58" stroke-linecap="round">
+        <path d="M248 500Q180 600 265 612"/><path d="M552 500Q620 600 535 612"/>
+      </g>
+      <g class="hand left" fill="url(#skin)"><rect x="262" y="594" width="62" height="34" rx="17"/></g>
+      <g class="hand right" fill="url(#skin)"><rect x="476" y="594" width="62" height="34" rx="17"/></g>
+
+      <!-- Laptop (tampak belakang) -->
+      <ellipse cx="400" cy="460" rx="190" ry="110" fill="url(#glow)"/>
+      <path d="M298 478H502Q515 478 517 491L532 625H268L283 491Q285 478 298 478Z" fill="url(#metal)"/>
+      <circle cx="400" cy="548" r="17" fill="#eef6ff" opacity=".85"/>
+      <path d="M255 625H545L556 640Q556 648 545 648H255Q244 648 244 640Z" fill="#7d8694"/>
+
+      <!-- Cangkir -->
+      <g transform="translate(645 565)">
+        <path d="M52 18q28 0 22 24t-28 18" fill="none" stroke="#d96c5f" stroke-width="9"/>
+        <path d="M0 0H55V60Q55 75 40 75H15Q0 75 0 60Z" fill="#d96c5f"/>
+        <path class="steam" d="M18-12q-10-14 0-28M37-12q10-14 0-28" fill="none" stroke="#fff" stroke-width="3" opacity=".4" stroke-linecap="round"/>
+      </g>
+    </svg>
+
+    <!-- Dipakai otomatis jika ada video asli: diam.mp4 dan bicara.mp4 -->
+    <video id="vidIdle" src="diam.mp4" muted loop autoplay playsinline></video>
+    <video id="vidTalk" src="bicara.mp4" muted loop playsinline></video>
+  </section>
+
+  <section class="panel">
+    <header>
+      <div><h1>Alya</h1><small id="mode">Mode demo</small></div>
+      <div>
+        <button id="soundBtn" title="Suara nyala/mati">🔊</button>
+        <button id="settingsBtn" title="Pengaturan">⚙️</button>
+      </div>
+    </header>
+    <div id="chat" aria-live="polite"></div>
+    <form id="form">
+      <button type="button" id="micBtn" title="Bicara">🎤</button>
+      <input id="input" placeholder="Tulis pesan..." autocomplete="off">
+      <button type="submit" id="sendBtn">Kirim</button>
+    </form>
+  </section>
+</main>
+
+<dialog id="settings">
+  <form method="dialog">
+    <h2>Otak AI (Gemini)</h2>
+    <label>API Key<input type="password" id="apiKey" placeholder="Tempel API key di sini"></label>
+    <label>Model<input id="model"></label>
+    <label>Kepribadian<textarea id="persona" rows="4"></textarea></label>
+    <p>Key hanya disimpan di browser ini. Jangan tulis key di dalam file yang akan dibagikan.</p>
+    <menu><button value="cancel">Batal</button><button value="save">Simpan</button></menu>
+  </form>
+</dialog>
+
+<script src="script.js"></script>
+</body>
+</html>
