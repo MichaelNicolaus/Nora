@@ -86,8 +86,12 @@ function addMessage(text, who) {
 }
 
 // ---------- OTAK AI: Gemini ----------
-async function askGemini() {
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(config.model)}:generateContent`;
+// Model cadangan kalau model utama sedang penuh
+const BACKUP_MODELS = ['gemini-3.7-flash', 'gemini-3.5-flash-lite'];
+const wait = ms => new Promise(r => setTimeout(r, ms));
+
+async function callGemini(model) {
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
   const res = await fetch(url, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'x-goog-api-key': config.apiKey },
@@ -97,10 +101,28 @@ async function askGemini() {
     })
   });
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.error?.message || `HTTP ${res.status}`);
+  if (!res.ok) throw Object.assign(new Error(data.error?.message || `HTTP ${res.status}`), { status: res.status });
   const text = data.candidates?.[0]?.content?.parts?.filter(p => !p.thought).map(p => p.text || '').join('').trim();
   if (!text) throw new Error('Gemini tidak mengirim jawaban. Coba tanyakan dengan cara lain.');
   return text;
+}
+
+async function askGemini() {
+  let lastError;
+  for (const model of new Set([config.model, ...BACKUP_MODELS])) {
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        return await callGemini(model);
+      } catch (err) {
+        lastError = err;
+        // 500/503 = server sibuk, 429 = kuota, 404 = model tidak tersedia
+        if (![404, 429, 500, 503].includes(err.status)) throw err;
+        if (err.status === 404 || err.status === 429) break; // langsung ganti model
+        if (attempt === 0) await wait(2000);
+      }
+    }
+  }
+  throw lastError;
 }
 
 function demoReply(q) {
