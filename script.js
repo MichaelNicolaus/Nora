@@ -19,45 +19,19 @@ const LABEL = { idle: 'Siap membantu', thinking: 'Sedang berpikir...', talking: 
 function setState(state) {
   stage.dataset.state = state;
   $('statusText').textContent = LABEL[state];
-  const talk = $('vidTalk');
-  if (stage.classList.contains('has-talk')) state === 'talking' ? talk.play() : talk.pause();
 }
 
-// Video asli (opsional)
-$('vidIdle').addEventListener('loadeddata', () => stage.classList.add('has-video'));
-$('vidTalk').addEventListener('loadeddata', () => stage.classList.add('has-talk'));
+// ---------- Mulai & selesai bicara ----------
+let stopTimer;
+function startTalking() { stopTalking(); setState('talking'); }
+function stopTalking() { clearTimeout(stopTimer); setState('idle'); }
 
-// ---------- Kedip & gerak mata ----------
-(function blink() {
-  setTimeout(() => {
-    stage.classList.add('blink');
-    setTimeout(() => { stage.classList.remove('blink'); blink(); }, 130);
-  }, 2000 + Math.random() * 3500);
-})();
-addEventListener('pointermove', e => {
-  if (stage.dataset.state === 'thinking') return;
-  const x = (e.clientX / innerWidth - .5) * 8, y = (e.clientY / innerHeight - .5) * 5;
-  document.querySelectorAll('.iris').forEach(el => el.style.transform = `translate(${x}px,${y}px)`);
-});
-
-// ---------- Gerak mulut ----------
-let mouthTimer, stopTimer;
-function mouth(open) {
-  $('mouthOpen').setAttribute('ry', Math.max(1, open));
-  $('lipBottom').setAttribute('transform', `translate(0 ${open * .8})`);
-  $('lipTop').setAttribute('transform', `translate(0 ${-open * .2})`);
-}
-function startTalking() {
-  stopTalking();
-  setState('talking');
-  mouthTimer = setInterval(() => mouth(Math.random() * 13), 110);
-}
-function stopTalking() {
-  clearInterval(mouthTimer);
-  clearTimeout(stopTimer);
-  mouth(0);
-  setState('idle');
-}
+// ---------- Video karakter ----------
+const vidIdle = $('vidIdle'), vidTalk = $('vidTalk');
+new MutationObserver(() => {
+  if (stage.dataset.state === 'talking') { vidTalk.currentTime = 0; vidTalk.play().catch(() => {}); }
+  else setTimeout(() => { if (stage.dataset.state !== 'talking') vidTalk.pause(); }, 300);
+}).observe(stage, { attributeFilter: ['data-state'] });
 
 // ---------- Suara ----------
 let utterance;
